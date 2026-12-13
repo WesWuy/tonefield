@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tonefield: one-minute tones</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="brand">Tonefield</p>
+    <h1>One tone.<br>One minute.</h1>
+    <p class="lede">Single-frequency sessions, generated live in your browser. Layer several at once, or save them as WAV files.</p>
+  </header>
+
+  <main>
+    <div class="player">
+      <p id="now" role="status">Nothing playing</p>
+      <output id="clock">1:00</output>
+      <progress id="progress" max="60" value="0" aria-label="Session progress"></progress>
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.4"></label>
+      <button type="button" id="stop-all" hidden>Stop all</button>
+    </div>
+
+    <ul id="presets" class="grid"></ul>
+
+    <h2 class="set">Rife set</h2>
+    <p class="note">Royal Rife built devices in the 1930s and claimed they could destroy disease-causing microbes. That claim has never been shown to be true. These are plain audio tones at numbers from Rife lists, not a Rife device, and no substitute for medical care.</p>
+    <p class="note">Select any number of tones to add them to what is playing. Each is a square wave.</p>
+    <ul id="rife" class="chips"></ul>
+
+    <details class="more">
+      <summary><span id="rife-count"></span> more reported numbers</summary>
+      <p class="note">Taken from <a href="https://altered-states.net/barry/frequencies/">one published compilation</a>, 1 to 10,000 Hz. There is no official Rife list, and compilations differ. High pitches are piercing, so turn the volume down first.</p>
+      <label>Find a number <input id="rife-find" type="search" inputmode="decimal" placeholder="e.g. 72"></label>
+      <ul id="rife-all" class="chips all"></ul>
+    </details>
+
+    <details class="history">
+      <summary>What Rife claimed, and what testing showed</summary>
+      <p>Royal Raymond Rife (1888 to 1971) was an American who built microscopes and, in the 1920s and 1930s, a "frequency" device. He claimed that disease-causing microbes, including ones he linked to cancer, could be destroyed by exposing them to matching frequencies. His machine used radio-frequency energy, not audio tones like these.</p>
+      <p>Independent researchers did not reproduce his claims, and the American Medical Association rejected them. Cancer Research UK says there is no reliable evidence that Rife machines work as a cancer cure. People have died after using one in place of medical treatment.</p>
+      <p>Sources:
+        <a href="https://www.cancerresearchuk.org/about-cancer/treatment/complementary-alternative-therapies/individual-therapies/rife-machine-and-cancer">Cancer Research UK</a>,
+        <a href="https://en.wikipedia.org/wiki/Royal_Rife">Wikipedia</a>,
+        <a href="https://www.medicalnewstoday.com/articles/325628">Medical News Today</a>.
+      </p>
+    </details>
+
+    <form id="custom">
+      <label for="custom-hz">Or pick your own frequency (1 to 10000 Hz)</label>
+      <input id="custom-hz" type="number" min="1" max="10000" step="0.01" value="528" required>
+      <button>Play it</button>
+    </form>
+    <ul id="custom-slot" class="grid"></ul>
+  </main>
+
+  <footer>
+    <p>These are sounds for listening, not medical treatment. No tone here is proven to change sleep, focus or health. The labels describe traditions and frequency ranges, not effects.</p>
+    <p>Start quiet. Do not listen while driving. If you have epilepsy or are sensitive to pulsing sound, skip the pulsed tones.</p>
+  </footer>
+
+  <template id="card">
+    <li class="card">
+      <p class="hz"><b></b> Hz</p>
+      <h2></h2>
+      <p class="purpose"></p>
+      <p class="basis"></p>
+      <div class="actions">
+        <button type="button" class="play">Play</button>
+        <button type="button" class="save">Download</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="chip">
+    <li class="chip">
+      <button type="button" class="toggle"></button>
+      <button type="button" class="save">Download</button>
+    </li>
+  </template>
+
+  <script src="tones.js"></script>
+  <script src="rife-numbers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
