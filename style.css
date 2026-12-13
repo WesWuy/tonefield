@@ -41,7 +41,7 @@ button { cursor: pointer; }
 footer { margin-top: 3rem; font-size: .85rem; border-top: 1px solid var(--line); }
 
 /* Sacred geometry: decoration only. The flower turns while something plays. */
-header { position: relative; isolation: isolate; }
+header { position: relative; isolation: isolate; overflow-x: clip; }
 .flower { position: absolute; z-index: -1; top: 50%; right: -2rem; width: min(22rem, 70vw); translate: 0 -50%; opacity: .22; animation: turn 120s linear infinite paused; }
 .playing .flower { animation-play-state: running; }
 .divider { display: block; width: 7rem; margin: 3rem auto 0; opacity: .55; }
