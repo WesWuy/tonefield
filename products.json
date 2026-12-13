@@ -18,6 +18,7 @@
     { "id": "medical", "title": "Not medical advice", "text": "These are sounds for listening, not medical treatment. No tone here is proven to change sleep, focus or health. See a clinician for health concerns." }
   ],
   "packs": [
+    { "name": "Dummy Test Pack", "outcome": "Temporary deploy test", "price": 1, "link": "", "live": false, "download": true, "mixes": [{ "name": "Dummy", "layers": [{ "hz": 450 }] }] },
     {
       "name": "Wind Down",
       "outcome": "An evening mix for slowing the day",
