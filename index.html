@@ -3,22 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tonefield: one-minute tones</title>
+  <title>Tonefield: build your own tone mix</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <p class="brand">Tonefield</p>
-    <h1>One tone.<br>One minute.</h1>
-    <p class="lede">Single-frequency sessions, generated live in your browser. Layer several at once, or save them as WAV files.</p>
+    <h1>Build your<br>own mix.</h1>
+    <p class="lede">Layer tones, binaural beats and your own frequencies, then listen for 1 to 20 minutes. Everything is generated live in your browser.</p>
   </header>
 
   <main>
     <div class="player">
       <p id="now" role="status">Nothing playing</p>
-      <output id="clock">1:00</output>
-      <progress id="progress" max="60" value="0" aria-label="Session progress"></progress>
+      <output id="clock">5:00</output>
+      <progress id="progress" max="300" value="0" aria-label="Session progress"></progress>
+      <label class="length">Session length <input id="minutes" type="range" min="1" max="20" step="1" value="5"> <span id="minutes-label">5 min</span></label>
       <label>Volume <input id="volume" type="range" min="0" max="1" step="0.01" value="0.4"></label>
       <button type="button" id="stop-all" hidden>Stop all</button>
     </div>

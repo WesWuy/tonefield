@@ -29,6 +29,10 @@ const BANDS = [
 const $ = (id) => document.getElementById(id);
 let context, gain, frame;
 const playing = new Map(); // play button -> voice
+let endsAt = 0; // context time at which the whole session ends
+
+const sessionSeconds = () => $("minutes").value * 60;
+const mmss = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 function card(preset) {
   const item = $("card").content.firstElementChild.cloneNode(true);
@@ -98,6 +102,7 @@ function update() {
   const names = [...playing.values()].map((v) => `${v.name} · ${v.hz} Hz`);
   $("now").textContent = names.join(" + ") || "Nothing playing";
   $("stop-all").hidden = playing.size < 2;
+  $("minutes").disabled = playing.size > 0;
   cancelAnimationFrame(frame);
   tick();
 }
@@ -124,26 +129,36 @@ async function start(preset, button) {
     gain.connect(context.destination);
     gain.gain.value = $("volume").value;
   }
+  // The first tone opens the session; later ones join it and end with it.
   const channels = render(preset);
   const buffer = context.createBuffer(channels.length, channels[0].length, Tones.SAMPLE_RATE);
   channels.forEach((samples, i) => buffer.copyToChannel(samples, i));
   const source = context.createBufferSource();
   source.buffer = buffer;
-  source.connect(gain);
+  source.loop = true;
+  const now = context.currentTime;
+  if (!playing.size) endsAt = now + sessionSeconds();
+  const fade = Math.max(0, Math.min(Tones.FADE_SECONDS, (endsAt - now) / 2));
+  const envelope = context.createGain();
+  envelope.gain.setValueAtTime(0, now);
+  envelope.gain.linearRampToValueAtTime(1, now + fade);
+  envelope.gain.setValueAtTime(1, endsAt - fade);
+  envelope.gain.linearRampToValueAtTime(0, endsAt);
+  source.connect(envelope).connect(gain);
   source.onended = () => stop(button);
   source.start();
-  playing.set(button, { source, name: preset.name, hz: preset.hz, beat: preset.beat, startedAt: context.currentTime });
+  source.stop(endsAt);
+  playing.set(button, { source, name: preset.name, hz: preset.hz, beat: preset.beat });
   mark(button, preset.name, true);
   update();
 }
 
-// The clock follows the tone that will finish last.
 function tick() {
-  const latest = Math.max(...[...playing.values()].map((v) => v.startedAt));
-  const elapsed = playing.size ? Math.min(Tones.SECONDS, context.currentTime - latest) : 0;
-  const left = Math.ceil(Tones.SECONDS - elapsed);
-  $("clock").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-  $("progress").value = elapsed;
+  const total = sessionSeconds();
+  const left = playing.size ? Math.max(0, endsAt - context.currentTime) : total;
+  $("clock").textContent = mmss(Math.ceil(left));
+  $("progress").max = total;
+  $("progress").value = total - left;
   if (playing.size) frame = requestAnimationFrame(tick);
 }
 
@@ -151,12 +166,12 @@ function tick() {
 const render = (preset) =>
   preset.beat
     ? Tones.binaural(preset.hz)
-    : [Tones.synth(preset.hz, Tones.SECONDS, Tones.SAMPLE_RATE, preset.shape)];
+    : [Tones.synth(preset.hz, Tones.loopSeconds(preset.hz), Tones.SAMPLE_RATE, preset.shape)];
 
 function download(preset) {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([Tones.wav(render(preset))], { type: "audio/wav" }));
-  link.download = `tonefield-${preset.beat ? "binaural-" : ""}${preset.hz}hz${preset.shape ? `-${preset.shape}` : ""}.wav`;
+  link.href = URL.createObjectURL(new Blob(Tones.wav(render(preset), sessionSeconds()), { type: "audio/wav" }));
+  link.download = `tonefield-${preset.beat ? "binaural-" : ""}${preset.hz}hz${preset.shape ? `-${preset.shape}` : ""}-${$("minutes").value}min.wav`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
@@ -171,6 +186,10 @@ $("rife-find").addEventListener("input", (e) => {
   RIFE_ALL.forEach((hz, i) => ($("rife-all").children[i].hidden = !String(hz).startsWith(wanted)));
 });
 $("volume").addEventListener("input", update);
+$("minutes").addEventListener("input", () => {
+  $("minutes-label").textContent = `${$("minutes").value} min`;
+  tick();
+});
 $("stop-all").addEventListener("click", stopAll);
 $("custom").addEventListener("submit", (e) => {
   e.preventDefault();

@@ -1,7 +1,8 @@
-// Pure tone synthesis. Playback and WAV download both use these samples.
+// Pure tone synthesis. Each tone is one short seamless loop: playback repeats it
+// and the WAV download stitches copies of it, so long sessions stay cheap.
 (function (root) {
   const SAMPLE_RATE = 44100;
-  const SECONDS = 60;
+  const MAX_LOOP_SECONDS = 100;
   const CARRIER_HZ = 220;
   // Below this a pure sine is inaudible or barely audible on phone and laptop
   // speakers, so the frequency pulses a carrier instead (isochronic).
@@ -29,9 +30,17 @@
     return (p < 0.5 ? 1 : -1) + blep(p) - blep((p + 0.5) % 1);
   }
 
-  function synth(hz, seconds = SECONDS, rate = SAMPLE_RATE, shape = "sine") {
+  // Shortest whole number of seconds holding a whole number of cycles. Covers
+  // two decimal places; finer values repeat with a tiny seam every 100 s.
+  function loopSeconds(hz) {
+    for (let k = 1; k < MAX_LOOP_SECONDS; k++) {
+      if (Math.abs(hz * k - Math.round(hz * k)) < 1e-6) return k;
+    }
+    return MAX_LOOP_SECONDS;
+  }
+
+  function synth(hz, seconds = loopSeconds(hz), rate = SAMPLE_RATE, shape = "sine") {
     const out = new Float32Array(Math.round(seconds * rate));
-    const fade = Math.min(FADE_SECONDS, seconds / 2) * rate;
     const pulsed = hz < PULSE_BELOW_HZ;
     const squared = shape === "square";
     const pitch = pulsed ? CARRIER_HZ : hz;
@@ -44,42 +53,62 @@
       // sine pulses swell and fade.
       if (pulsed && squared) pulse = Math.min(1, Math.max(0, 0.5 + 4 * Math.sin(2 * Math.PI * hz * t)));
       else if (pulsed) pulse = 0.5 - 0.5 * Math.cos(2 * Math.PI * hz * t);
-      const edge = Math.min(1, i / fade, (out.length - 1 - i) / fade);
-      out[i] = peak * edge * pulse * wave;
+      out[i] = peak * pulse * wave;
     }
     return out;
   }
 
   // Left ear hears the carrier, right ear the carrier plus the beat frequency.
   // The beat only arises with headphones, one tone per ear.
-  function binaural(beat, seconds = SECONDS, rate = SAMPLE_RATE) {
+  function binaural(beat, seconds = loopSeconds(beat), rate = SAMPLE_RATE) {
     return [synth(CARRIER_HZ, seconds, rate), synth(CARRIER_HZ + beat, seconds, rate)];
   }
 
-  // 16-bit PCM WAV from equal-length channels.
-  function wav(channels, rate = SAMPLE_RATE) {
-    const block = channels.length * 2;
-    const size = channels[0].length * block;
-    const view = new DataView(new ArrayBuffer(44 + size));
-    const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  // A 16-bit PCM WAV of the looped channels, faded in and out, as a list of
+  // buffers for a Blob. The unfaded middle reuses one buffer.
+  function wav(channels, seconds, rate = SAMPLE_RATE) {
+    const count = channels.length;
+    const loop = channels[0].length;
+    const total = Math.round(seconds * rate);
+    const fade = Math.min(FADE_SECONDS * rate, total / 2);
+    const size = total * count * 2;
+
+    const header = new DataView(new ArrayBuffer(44));
+    const text = (at, s) => [...s].forEach((c, i) => header.setUint8(at + i, c.charCodeAt(0)));
     text(0, "RIFF");
-    view.setUint32(4, 36 + size, true);
+    header.setUint32(4, 36 + size, true);
     text(8, "WAVEfmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, channels.length, true);
-    view.setUint32(24, rate, true);
-    view.setUint32(28, rate * block, true);
-    view.setUint16(32, block, true);
-    view.setUint16(34, 16, true);
+    header.setUint32(16, 16, true);
+    header.setUint16(20, 1, true);
+    header.setUint16(22, count, true);
+    header.setUint32(24, rate, true);
+    header.setUint32(28, rate * count * 2, true);
+    header.setUint16(32, count * 2, true);
+    header.setUint16(34, 16, true);
     text(36, "data");
-    view.setUint32(40, size, true);
-    channels.forEach((samples, c) =>
-      samples.forEach((s, i) => view.setInt16(44 + i * block + c * 2, Math.round(s * 32767), true)));
-    return view.buffer;
+    header.setUint32(40, size, true);
+
+    const pcm = (start, length) => {
+      const out = new Int16Array(length * count);
+      for (let i = 0; i < length; i++) {
+        const at = start + i;
+        const edge = Math.min(1, at / fade, (total - 1 - at) / fade);
+        for (let c = 0; c < count; c++) out[i * count + c] = Math.round(channels[c][at % loop] * edge * 32767);
+      }
+      return out.buffer;
+    };
+
+    const parts = [header.buffer];
+    let middle;
+    for (let start = 0; start < total; start += loop) {
+      const length = Math.min(loop, total - start);
+      const unfaded = length === loop && start >= fade && start + length <= total - fade;
+      parts.push(unfaded ? (middle ??= pcm(start, length)) : pcm(start, length));
+    }
+    return parts;
   }
 
-  const api = { SAMPLE_RATE, SECONDS, PEAK, describe, synth, binaural, wav, CARRIER_HZ };
+  const api = { SAMPLE_RATE, FADE_SECONDS, PEAK, CARRIER_HZ, describe, loopSeconds, synth, binaural, wav };
   if (typeof module !== "undefined") module.exports = api;
   else root.Tones = api;
 })(this);

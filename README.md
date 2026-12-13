@@ -1,6 +1,6 @@
 # Tonefield
 
-Single-frequency sessions, generated live in your browser. Layer several at once, or save them as WAV files.
+Layer tones, binaural beats and your own frequencies for sessions of 1 to 20 minutes, generated live in your browser. Each tone can also be saved as a WAV file.
 
 Open `index.html` in a browser. There is no build step and there are no dependencies.
 
