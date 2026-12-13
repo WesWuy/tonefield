@@ -64,6 +64,25 @@
     return [synth(CARRIER_HZ, seconds, rate), synth(CARRIER_HZ + beat, seconds, rate)];
   }
 
+  // Several layers ({ hz, beat, shape }) as one loop, scaled so their sum stays
+  // within PEAK. Stereo if any layer is a binaural beat.
+  function mix(layers, rate = SAMPLE_RATE) {
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const seconds = layers.reduce((s, l) => (s * loopSeconds(l.hz)) / gcd(s, loopSeconds(l.hz)), 1);
+    const voices = layers.map((l) =>
+      l.beat ? binaural(l.hz, seconds, rate) : [synth(l.hz, seconds, rate, l.shape)]);
+    const out = voices.some((v) => v.length === 2) ? 2 : 1;
+    const scale = 1 / layers.length;
+    return Array.from({ length: out }, (_, c) => {
+      const sum = new Float32Array(voices[0][0].length);
+      for (const voice of voices) {
+        const channel = voice[c] ?? voice[0];
+        for (let i = 0; i < sum.length; i++) sum[i] += channel[i] * scale;
+      }
+      return sum;
+    });
+  }
+
   // A 16-bit PCM WAV of the looped channels, faded in and out, as a list of
   // buffers for a Blob. The unfaded middle reuses one buffer.
   function wav(channels, seconds, rate = SAMPLE_RATE) {
@@ -108,7 +127,7 @@
     return parts;
   }
 
-  const api = { SAMPLE_RATE, FADE_SECONDS, PEAK, CARRIER_HZ, describe, loopSeconds, synth, binaural, wav };
+  const api = { SAMPLE_RATE, FADE_SECONDS, PEAK, CARRIER_HZ, describe, loopSeconds, synth, binaural, mix, wav };
   if (typeof module !== "undefined") module.exports = api;
   else root.Tones = api;
 })(this);

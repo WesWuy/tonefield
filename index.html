@@ -8,14 +8,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <p id="notice" hidden>This site counts visits without cookies. <button type="button">OK</button></p>
+
   <header>
     <img class="flower" src="flower-of-life.svg" alt="">
     <p class="brand">Tonefield</p>
     <h1>Build your<br>own mix.</h1>
     <p class="lede">Layer tones, binaural beats and your own frequencies, then listen for 1 to 20 minutes. Everything is generated live in your browser.</p>
+    <p class="cta"><a class="buy" href="#engine">Try the free engine</a> <a href="#library">See the packs</a></p>
+    <p id="welcome" class="lede" hidden>Welcome back.</p>
   </header>
 
-  <main>
+  <section id="proof" hidden>
+    <blockquote><p id="quote"></p><footer id="quote-by"></footer></blockquote>
+  </section>
+
+  <section id="library" class="store">
+    <h2 class="set">Sound preset packs</h2>
+    <p class="note">Ready-made mixes as downloadable files. Traditions and listeners give these frequencies their meanings; none is a proven effect.</p>
+    <ul id="packs" class="grid"></ul>
+  </section>
+
+  <main id="engine">
+    <h2 class="set">Free engine</h2>
     <div class="player">
       <p id="now" role="status">Nothing playing</p>
       <output id="clock">5:00</output>
@@ -64,7 +79,53 @@
     <ul id="custom-slot" class="grid"></ul>
   </main>
 
+  <section id="room" class="store">
+    <h2 class="set" id="room-name">Streaming Room</h2>
+    <p class="note" id="room-outcome"></p>
+    <p id="room-buy"></p>
+    <form id="license" hidden>
+      <label for="license-key">Already a member? Enter your license code</label>
+      <input id="license-key" required autocomplete="off">
+      <button>Unlock</button>
+    </form>
+    <p id="license-status" role="status"></p>
+    <ul id="room-mixes" class="grid"></ul>
+  </section>
+
+  <section id="course" class="store">
+    <h2 class="set" id="course-name">Guided program</h2>
+    <p class="note" id="course-outcome"></p>
+    <ol id="modules"></ol>
+    <p id="badges" class="note"></p>
+    <p id="course-buy"></p>
+  </section>
+
+  <section id="signup" class="store" hidden>
+    <h2 class="set" id="signup-offer"></h2>
+    <form id="signup-form" method="post" target="_blank">
+      <label for="signup-email">Email</label>
+      <input id="signup-email" type="email" name="email" required>
+      <button>Send it</button>
+    </form>
+  </section>
+
+  <section id="about">
+    <h2 class="set">About Tonefield</h2>
+    <p class="note">Tonefield started as a small tone generator: pick a frequency, press play. It grew into layering, binaural beats and longer sessions. The engine is open in your browser, and we say what is tradition, what is unsettled and what is unproven.</p>
+  </section>
+
+  <section class="store">
+    <h2 class="set">Questions</h2>
+    <div id="faq"></div>
+  </section>
+
   <footer>
+    <nav aria-label="Ways in">
+      <a href="#engine">Free engine</a>
+      <a href="#library">Preset packs</a>
+      <a href="#room">Streaming Room</a>
+      <a href="#course">Guided program</a>
+    </nav>
     <p>These are sounds for listening, not medical treatment. No tone here is proven to change sleep, focus or health. The labels describe traditions and frequency ranges, not effects.</p>
     <p>Start quiet. Do not listen while driving. If you have epilepsy or are sensitive to pulsing sound, skip the pulsed tones.</p>
   </footer>
@@ -92,5 +153,6 @@
   <script src="tones.js"></script>
   <script src="rife-numbers.js"></script>
   <script src="app.js"></script>
+  <script src="store.js"></script>
 </body>
 </html>

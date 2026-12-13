@@ -37,10 +37,13 @@ const mmss = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).pa
 
 function card(preset) {
   const item = $("card").content.firstElementChild.cloneNode(true);
-  item.querySelector(".hz b").textContent = preset.hz;
+  if (preset.layers) item.querySelector(".hz").textContent = `${preset.layers.length} layers`;
+  else item.querySelector(".hz b").textContent = preset.hz;
   item.querySelector("h2").textContent = preset.name;
-  item.querySelector(".purpose").textContent = preset.purpose;
-  item.querySelector(".basis").textContent = preset.beat
+  item.querySelector(".purpose").textContent = preset.purpose ?? "Member mix";
+  item.querySelector(".basis").textContent = preset.layers
+    ? preset.layers.map((l) => `${l.hz} Hz${l.beat ? " binaural" : ""}`).join(" + ")
+    : preset.beat
     ? `Left ear ${Tones.CARRIER_HZ} Hz · right ear ${Tones.CARRIER_HZ + preset.hz} Hz`
     : `${preset.basis} · ${Tones.describe(preset.hz)}`;
   const play = item.querySelector(".play");
@@ -100,7 +103,7 @@ function level() {
 
 function update() {
   gain?.gain.setTargetAtTime(level(), context.currentTime, 0.05);
-  const names = [...playing.values()].map((v) => `${v.name} · ${v.hz} Hz`);
+  const names = [...playing.values()].map((v) => (v.hz ? `${v.name} · ${v.hz} Hz` : v.name));
   $("now").textContent = names.join(" + ") || "Nothing playing";
   $("stop-all").hidden = playing.size < 2;
   document.body.classList.toggle("playing", playing.size > 0);
@@ -188,16 +191,21 @@ function tick() {
   if (playing.size) frame = requestAnimationFrame(tick);
 }
 
-// Channels for a preset: two for a binaural beat, one otherwise.
+// Channels for a preset: two where there is a binaural beat, one otherwise.
 const render = (preset) =>
-  preset.beat
+  preset.layers
+    ? Tones.mix(preset.layers)
+    : preset.beat
     ? Tones.binaural(preset.hz)
     : [Tones.synth(preset.hz, Tones.loopSeconds(preset.hz), Tones.SAMPLE_RATE, preset.shape)];
 
 function download(preset) {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(Tones.wav(render(preset), sessionSeconds()), { type: "audio/wav" }));
-  link.download = `tonefield-${preset.beat ? "binaural-" : ""}${preset.hz}hz${preset.shape ? `-${preset.shape}` : ""}-${$("minutes").value}min.wav`;
+  const what = preset.layers
+    ? preset.name.toLowerCase().replace(/\W+/g, "-")
+    : `${preset.beat ? "binaural-" : ""}${preset.hz}hz${preset.shape ? `-${preset.shape}` : ""}`;
+  link.download = `tonefield-${what}-${$("minutes").value}min.wav`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }

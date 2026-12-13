@@ -1,0 +1,85 @@
+{
+  "launch": { "endsAt": "2027-01-15T23:59:59-05:00" },
+  "packs": [
+    {
+      "name": "Wind Down",
+      "outcome": "An evening mix for slowing the day",
+      "price": 9.99,
+      "link": "",
+      "mixes": [
+        { "name": "Low Lantern", "layers": [{ "hz": 2, "beat": true }, { "hz": 450 }] },
+        { "name": "Slow Water", "layers": [{ "hz": 6, "beat": true }, { "hz": 7.83 }] }
+      ]
+    },
+    {
+      "name": "Desk Focus",
+      "outcome": "A steady backdrop for getting into work",
+      "price": 12.99,
+      "link": "",
+      "mixes": [
+        { "name": "Clear Desk", "layers": [{ "hz": 20, "beat": true }, { "hz": 852 }] },
+        { "name": "Long Line", "layers": [{ "hz": 40, "beat": true }, { "hz": 40 }] }
+      ]
+    },
+    {
+      "name": "Come Back to Earth",
+      "outcome": "A grounding break between tasks",
+      "price": 14.99,
+      "link": "",
+      "mixes": [
+        { "name": "Open Field", "layers": [{ "hz": 10, "beat": true }, { "hz": 7.83 }] },
+        { "name": "Turning", "layers": [{ "hz": 852 }, { "hz": 450 }] }
+      ]
+    }
+  ],
+  "bundle": {
+    "name": "Complete Library",
+    "outcome": "All three packs in one download",
+    "price": 29.99,
+    "launchPrice": 19.99,
+    "link": "",
+    "bump": { "name": "Companion listening manual (PDF)", "price": 4.99, "link": "" }
+  },
+  "membership": {
+    "name": "Streaming Room",
+    "outcome": "30-minute sessions of the member mixes, in your browser",
+    "price": 9,
+    "foundingPrice": 7,
+    "link": "",
+    "licenseSecret": "",
+    "mixes": [
+      { "name": "Deep Hour", "layers": [{ "hz": 2, "beat": true }, { "hz": 7.83 }, { "hz": 450 }] },
+      { "name": "Morning Glass", "layers": [{ "hz": 10, "beat": true }, { "hz": 852 }] }
+    ]
+  },
+  "course": {
+    "name": "Nine Sessions",
+    "outcome": "A nine-part listening practice, one module a month",
+    "price": 49,
+    "modulePrice": 7,
+    "link": "",
+    "badges": ["First Ring", "Second Ring", "Third Ring"],
+    "modules": [
+      { "name": "Setting up your space", "link": "" },
+      { "name": "Volume and headphones", "link": "" },
+      { "name": "Your first single tone", "link": "" },
+      { "name": "Layering two tones", "link": "" },
+      { "name": "Hearing a binaural beat", "link": "" },
+      { "name": "An evening routine", "link": "" },
+      { "name": "A work routine", "link": "" },
+      { "name": "Keeping a listening journal", "link": "" },
+      { "name": "Designing your own mix", "link": "" }
+    ]
+  },
+  "testimonials": [],
+  "email": { "action": "", "offer": "Get a free starter pack by email" },
+  "analytics": { "goatcounter": "" },
+  "faq": [
+    { "q": "Is this medical treatment?", "a": "No. These are sounds for listening. No tone here is proven to treat anything or to change sleep, focus or health. See a clinician for health concerns." },
+    { "q": "What is free?", "a": "The whole engine above: every preset, binaural band and number, layering, sessions up to 20 minutes and WAV downloads. Paid packs are curated mixes, ready made." },
+    { "q": "What format are the downloads?", "a": "16-bit WAV. Binaural mixes are stereo and need headphones." },
+    { "q": "What may I do with the files?", "a": "" },
+    { "q": "Can I get a refund?", "a": "" },
+    { "q": "How do I cancel the membership?", "a": "" }
+  ]
+}

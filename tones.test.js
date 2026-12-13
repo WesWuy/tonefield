@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { synth, binaural, wav, loopSeconds, PEAK } = require("./tones.js");
+const { synth, binaural, wav, loopSeconds, mix, PEAK } = require("./tones.js");
+const { countdown, savings } = require("./store.js");
 
 const crossings = (a) => a.reduce((n, v, i) => n + (i > 0 && a[i - 1] < 0 && v >= 0), 0);
 const rms = (a) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
@@ -69,4 +70,28 @@ test("binaural ears differ by the beat frequency and stay separate in the wav", 
   assert.strictEqual(view.getUint16(22, true), 2);
   assert.strictEqual(view.getUint32(40, true), left.length * 4);
   assert.strictEqual(at(30001 * 2 + 1), Math.round(right[30001] * 32767));
+});
+
+test("a mix stays within peak, is stereo only with a beat, and loops all layers", () => {
+  const stereo = mix([{ hz: 6, beat: true }, { hz: 7.83 }], 800);
+  assert.strictEqual(stereo.length, 2);
+  assert.strictEqual(stereo[0].length, 100 * 800);
+  assert.ok(stereo[1].every((v) => Math.abs(v) <= PEAK));
+  assert.strictEqual(mix([{ hz: 100 }, { hz: 200 }], 8000).length, 1);
+});
+
+test("countdown ends for good and savings need packs really on sale", () => {
+  const end = "2027-01-02T00:00:00Z";
+  assert.strictEqual(countdown(end, Date.parse("2027-01-01T00:00:00Z")), "1d 00h 00m 00s");
+  assert.strictEqual(countdown(end, Date.parse(end) + 1), null);
+  const packs = [{ price: 9.99, link: "a" }, { price: 12.99, link: "b" }];
+  assert.strictEqual(savings(packs, 19.99), 2.99);
+  assert.strictEqual(savings([{ price: 9.99, link: "" }], 5), 0);
+});
+
+test("products.json holds playable mixes", () => {
+  const products = require("./products.json");
+  for (const { name, layers } of [...products.packs, products.membership].flatMap((p) => p.mixes)) {
+    assert.ok(layers.length && layers.every((l) => l.hz >= 1 && l.hz <= 10000), name);
+  }
 });

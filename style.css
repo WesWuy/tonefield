@@ -48,3 +48,23 @@ header { position: relative; isolation: isolate; }
 .divider + .set { margin-top: 1rem; text-align: center; }
 @keyframes turn { to { rotate: 1turn; } }
 @media (prefers-reduced-motion: reduce) { .flower { animation: none; } }
+
+/* Storefront. Its sections appear only once products.json has loaded. */
+.store, .cta a[href="#library"] { display: none; }
+.store-ready .store { display: block; }
+.store-ready .cta a[href="#library"] { display: inline; }
+.cta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.buy { display: inline-block; padding: .5rem 1rem; border-radius: 8px; background: var(--accent); color: #18120a; font-weight: 600; text-align: center; text-decoration: none; }
+.soon { color: var(--dim); }
+h3 { margin: 0; }
+.price { font: 700 2rem ui-monospace, monospace; margin: .5rem 0; }
+.featured { border-color: var(--accent); }
+.countdown, .deal { color: var(--accent); margin: 0 0 .5rem; }
+#modules li { margin-bottom: .5rem; }
+#notice { padding: .75rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#license, #signup-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+input[type="email"], #license-key { font: inherit; padding: .5rem; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); }
+footer nav { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: 1rem; }
+blockquote footer { border: 0; margin: 0; }
+html { scroll-behavior: smooth; }
+section { scroll-margin-top: 1rem; }
