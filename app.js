@@ -103,6 +103,7 @@ function update() {
   const names = [...playing.values()].map((v) => `${v.name} · ${v.hz} Hz`);
   $("now").textContent = names.join(" + ") || "Nothing playing";
   $("stop-all").hidden = playing.size < 2;
+  document.body.classList.toggle("playing", playing.size > 0);
   cancelAnimationFrame(frame);
   tick();
 }

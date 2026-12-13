@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" fill="none" stroke="#ffb454" stroke-width="0.6">
+<circle cx="-64.00" cy="0.00" r="32"/>
+<circle cx="-48.00" cy="27.71" r="32"/>
+<circle cx="-32.00" cy="55.43" r="32"/>
+<circle cx="-48.00" cy="-27.71" r="32"/>
+<circle cx="-32.00" cy="0.00" r="32"/>
+<circle cx="-16.00" cy="27.71" r="32"/>
+<circle cx="0.00" cy="55.43" r="32"/>
+<circle cx="-32.00" cy="-55.43" r="32"/>
+<circle cx="-16.00" cy="-27.71" r="32"/>
+<circle cx="0.00" cy="0.00" r="32"/>
+<circle cx="16.00" cy="27.71" r="32"/>
+<circle cx="32.00" cy="55.43" r="32"/>
+<circle cx="0.00" cy="-55.43" r="32"/>
+<circle cx="16.00" cy="-27.71" r="32"/>
+<circle cx="32.00" cy="0.00" r="32"/>
+<circle cx="48.00" cy="27.71" r="32"/>
+<circle cx="32.00" cy="-55.43" r="32"/>
+<circle cx="48.00" cy="-27.71" r="32"/>
+<circle cx="64.00" cy="0.00" r="32"/>
+<circle cx="0.00" cy="0.00" r="96"/>
+<circle cx="0.00" cy="0.00" r="99"/>
+</svg>

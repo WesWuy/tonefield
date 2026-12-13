@@ -1,6 +1,6 @@
 :root { --bg: #101418; --panel: #1a2027; --line: #2d3742; --text: #eef2f4; --dim: #9aa8b4; --accent: #ffb454; }
 * { box-sizing: border-box; }
-body { margin: 0 auto; max-width: 60rem; padding: 2rem 1.25rem 4rem; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
+body { overflow-x: clip; margin: 0 auto; max-width: 60rem; padding: 2rem 1.25rem 4rem; background: var(--bg); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
 .brand { color: var(--accent); letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; }
 h1 { font-size: clamp(2.5rem, 9vw, 4.5rem); line-height: 1; margin: .5rem 0 1rem; }
 h2 { margin: 0; font-size: 1.25rem; }
@@ -39,3 +39,12 @@ button { cursor: pointer; }
 #custom { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 2rem; }
 #custom label { width: 100%; }
 footer { margin-top: 3rem; font-size: .85rem; border-top: 1px solid var(--line); }
+
+/* Sacred geometry: decoration only. The flower turns while something plays. */
+header { position: relative; isolation: isolate; }
+.flower { position: absolute; z-index: -1; top: 50%; right: -2rem; width: min(22rem, 70vw); translate: 0 -50%; opacity: .22; animation: turn 120s linear infinite paused; }
+.playing .flower { animation-play-state: running; }
+.divider { display: block; width: 7rem; margin: 3rem auto 0; opacity: .55; }
+.divider + .set { margin-top: 1rem; text-align: center; }
+@keyframes turn { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .flower { animation: none; } }
