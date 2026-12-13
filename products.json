@@ -1,11 +1,30 @@
 {
   "launch": { "endsAt": "2027-01-15T23:59:59-05:00" },
+  "copy": {
+    "buy": "Get it",
+    "join": "Join",
+    "courseBuy": "Get all nine",
+    "moduleBuy": "Get module",
+    "bumpBuy": "Add it",
+    "soon": "Coming soon",
+    "notify": "Notify me when this opens",
+    "signupClosed": "Email signup is not open yet.",
+    "acknowledge": "I understand downloads are non-refundable"
+  },
+  "policies": [
+    { "id": "refunds", "title": "Refund Policy", "text": "[PLACEHOLDER: refund policy wording to come]" },
+    { "id": "usage", "title": "Usage Terms", "text": "[PLACEHOLDER: usage terms wording to come]" },
+    { "id": "cancellation", "title": "Cancellation Policy", "text": "[PLACEHOLDER: cancellation policy wording to come]" },
+    { "id": "medical", "title": "Not medical advice", "text": "These are sounds for listening, not medical treatment. No tone here is proven to change sleep, focus or health. See a clinician for health concerns." }
+  ],
   "packs": [
     {
       "name": "Wind Down",
       "outcome": "An evening mix for slowing the day",
       "price": 9.99,
       "link": "",
+      "live": false,
+      "download": true,
       "mixes": [
         { "name": "Low Lantern", "layers": [{ "hz": 2, "beat": true }, { "hz": 450 }] },
         { "name": "Slow Water", "layers": [{ "hz": 6, "beat": true }, { "hz": 7.83 }] }
@@ -16,6 +35,8 @@
       "outcome": "A steady backdrop for getting into work",
       "price": 12.99,
       "link": "",
+      "live": false,
+      "download": true,
       "mixes": [
         { "name": "Clear Desk", "layers": [{ "hz": 20, "beat": true }, { "hz": 852 }] },
         { "name": "Long Line", "layers": [{ "hz": 40, "beat": true }, { "hz": 40 }] }
@@ -26,6 +47,8 @@
       "outcome": "A grounding break between tasks",
       "price": 14.99,
       "link": "",
+      "live": false,
+      "download": true,
       "mixes": [
         { "name": "Open Field", "layers": [{ "hz": 10, "beat": true }, { "hz": 7.83 }] },
         { "name": "Turning", "layers": [{ "hz": 852 }, { "hz": 450 }] }
@@ -38,7 +61,9 @@
     "price": 29.99,
     "launchPrice": 19.99,
     "link": "",
-    "bump": { "name": "Companion listening manual (PDF)", "price": 4.99, "link": "" }
+    "live": false,
+    "download": true,
+    "bump": { "name": "Companion listening manual (PDF)", "price": 4.99, "link": "", "live": false, "download": true }
   },
   "membership": {
     "name": "Streaming Room",
@@ -46,6 +71,7 @@
     "price": 9,
     "foundingPrice": 7,
     "link": "",
+    "live": false,
     "licenseSecret": "",
     "mixes": [
       { "name": "Deep Hour", "layers": [{ "hz": 2, "beat": true }, { "hz": 7.83 }, { "hz": 450 }] },
@@ -58,6 +84,8 @@
     "price": 49,
     "modulePrice": 7,
     "link": "",
+    "live": false,
+    "download": true,
     "badges": ["First Ring", "Second Ring", "Third Ring"],
     "modules": [
       { "name": "Setting up your space", "link": "" },

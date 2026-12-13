@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const { synth, binaural, wav, loopSeconds, mix, PEAK } = require("./tones.js");
-const { countdown, savings } = require("./store.js");
+const { countdown, isLive, savings } = require("./store.js");
 
 const crossings = (a) => a.reduce((n, v, i) => n + (i > 0 && a[i - 1] < 0 && v >= 0), 0);
 const rms = (a) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
@@ -84,7 +84,7 @@ test("countdown ends for good and savings need packs really on sale", () => {
   const end = "2027-01-02T00:00:00Z";
   assert.strictEqual(countdown(end, Date.parse("2027-01-01T00:00:00Z")), "1d 00h 00m 00s");
   assert.strictEqual(countdown(end, Date.parse(end) + 1), null);
-  const packs = [{ price: 9.99, link: "a" }, { price: 12.99, link: "b" }];
+  const packs = [{ price: 9.99, link: "a", live: true }, { price: 12.99, link: "b", live: true }];
   assert.strictEqual(savings(packs, 19.99), 2.99);
   assert.strictEqual(savings([{ price: 9.99, link: "" }], 5), 0);
 });
@@ -94,4 +94,13 @@ test("products.json holds playable mixes", () => {
   for (const { name, layers } of [...products.packs, products.membership].flatMap((p) => p.mixes)) {
     assert.ok(layers.length && layers.every((l) => l.hz >= 1 && l.hz <= 10000), name);
   }
+});
+
+test("a product sells only with a link and a switch that is on or due", () => {
+  const due = "2027-01-15T00:00:00-05:00";
+  assert.ok(!isLive({ link: "", live: true }));
+  assert.ok(!isLive({ link: "a", live: false }));
+  assert.ok(isLive({ link: "a", live: true }));
+  assert.ok(!isLive({ link: "a", live: due }, Date.parse(due) - 1));
+  assert.ok(isLive({ link: "a", live: due }, Date.parse(due)));
 });

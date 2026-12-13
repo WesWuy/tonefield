@@ -11,14 +11,19 @@
     return `${Math.floor(left / 86400)}d ${pad(Math.floor(left / 3600) % 24)}h ${pad(Math.floor(left / 60) % 60)}m ${pad(left % 60)}s`;
   }
 
+  // Purchasable needs a link and a switch: live is true, or a date that has come.
+  function isLive({ link, live }, now = Date.now()) {
+    return Boolean(link) && (live === true || (typeof live === "string" && Date.parse(live) <= now));
+  }
+
   // Savings count only against packs that are really on sale at those prices.
   function savings(packs, price) {
-    if (!packs.length || !packs.every((p) => p.link)) return 0;
+    if (!packs.length || !packs.every((p) => isLive(p))) return 0;
     const separately = packs.reduce((sum, p) => sum + p.price, 0);
     return Math.max(0, Math.round((separately - price) * 100) / 100);
   }
 
-  const api = { dollars, countdown, savings };
+  const api = { dollars, countdown, isLive, savings };
   if (typeof module !== "undefined") {
     module.exports = api;
     return;
@@ -32,12 +37,42 @@
     if (className) node.className = className;
     return node;
   };
-  const buy = (link, label) => {
-    if (!link) return el("span", "Coming soon", "soon");
-    const a = el("a", label, "buy");
-    a.href = link;
+  let copy = {};
+  const link = (href, label, className) => {
+    const a = el("a", label, className);
+    a.href = href;
     return a;
   };
+
+  // The buy control for a product: a link when live, otherwise a disabled
+  // button with a way to hear about it. Downloads need an acknowledgment first.
+  function buy(product, label) {
+    const box = el("div", "", "buy-box");
+    if (!isLive(product)) {
+      const soon = el("button", copy.soon, "buy");
+      soon.type = "button";
+      soon.disabled = true;
+      box.append(soon, link("#signup", copy.notify, "notify"));
+      return box;
+    }
+    const go = link(product.link, label, "buy");
+    if (product.download) {
+      const agree = el("input");
+      agree.type = "checkbox";
+      const gate = () => {
+        if (agree.checked) go.href = product.link;
+        else go.removeAttribute("href");
+        go.setAttribute("aria-disabled", String(!agree.checked));
+      };
+      agree.addEventListener("change", gate);
+      gate();
+      const wrap = el("label", "", "agree");
+      wrap.append(agree, ` ${copy.acknowledge}`);
+      box.append(wrap);
+    }
+    box.append(go);
+    return box;
+  }
   const stored = (key, fallback) => {
     try {
       return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -61,7 +96,7 @@
       el("p", (product.mixes ?? []).map((m) => m.name).join(" · "), "basis"),
       el("p", price, "price"),
       ...extra,
-      buy(product.link, "Get it"),
+      buy(product, copy.buy),
     );
     return item;
   }
@@ -77,7 +112,7 @@
     card.classList.add("featured");
     const price = card.querySelector(".price");
     const tick = () => {
-      const left = bundle.launchPrice && bundle.link ? countdown(launch.endsAt) : null;
+      const left = bundle.launchPrice && isLive(bundle) ? countdown(launch.endsAt) : null;
       const now = left ? bundle.launchPrice : bundle.price;
       const saved = savings(packs, now);
       price.textContent = dollars(now);
@@ -86,10 +121,11 @@
       if (left) setTimeout(tick, 1000);
     };
     tick();
-    if (bundle.bump?.link) {
-      const bump = el("p", `Add the ${bundle.bump.name} for ${dollars(bundle.bump.price)}: `, "bump");
-      bump.append(buy(bundle.bump.link, "Add it"));
-      card.append(bump);
+    if (bundle.bump && isLive(bundle.bump)) {
+      card.append(
+        el("p", `Add the ${bundle.bump.name} for ${dollars(bundle.bump.price)}:`, "bump"),
+        buy(bundle.bump, copy.bumpBuy),
+      );
     }
     $("packs").append(card);
   }
@@ -97,7 +133,7 @@
   function course({ course }) {
     $("course-name").textContent = course.name;
     $("course-outcome").textContent = `${course.outcome}. ${dollars(course.modulePrice)} a module or ${dollars(course.price)} for all nine.`;
-    $("course-buy").append(buy(course.link, "Get all nine"));
+    $("course-buy").append(buy(course, copy.courseBuy));
     const done = new Set(stored("tonefield-done", []));
     const badges = () => {
       const earned = course.badges.filter((_, i) => [0, 1, 2].every((j) => done.has(i * 3 + j)));
@@ -116,7 +152,10 @@
           badges();
         });
         label.append(box, ` ${module.name}`);
-        item.append(label, " ", buy(module.link, "Get module"));
+        item.append(label);
+        // Modules share the course switch. Until then the button above speaks for all.
+        const product = { link: module.link, live: course.live, download: course.download };
+        if (isLive(product)) item.append(buy(product, copy.moduleBuy));
         return item;
       }),
     );
@@ -136,7 +175,7 @@
   function room({ membership }) {
     $("room-name").textContent = membership.name;
     $("room-outcome").textContent = `${membership.outcome}. ${dollars(membership.foundingPrice ?? membership.price)} a month.`;
-    $("room-buy").append(buy(membership.link, "Join"));
+    $("room-buy").append(buy(membership, copy.join));
     if (!membership.licenseSecret) return;
     $("license").hidden = false;
 
@@ -172,7 +211,15 @@
     if (saved) check(saved, true);
   }
 
-  function extras({ testimonials, email, analytics, faq }) {
+  function extras({ testimonials, email, analytics, faq, policies }) {
+    $("policies").append(
+      ...policies.map((policy) => {
+        const item = el("section");
+        item.id = policy.id;
+        item.append(el("h3", policy.title), el("p", policy.text, "note"));
+        return item;
+      }),
+    );
     // Only real quotes from real listeners belong in products.json.
     if (testimonials.length) {
       $("proof").hidden = false;
@@ -185,10 +232,11 @@
       show();
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(show, 7000);
     }
-    if (email.action) {
-      $("signup").hidden = false;
-      $("signup-offer").textContent = email.offer;
-      $("signup-form").action = email.action;
+    $("signup-offer").textContent = email.offer;
+    if (email.action) $("signup-form").action = email.action;
+    else {
+      for (const control of $("signup-form").elements) control.disabled = true;
+      $("signup-closed").textContent = copy.signupClosed;
     }
     if (analytics.goatcounter) {
       const script = el("script");
@@ -214,9 +262,12 @@
   if (stored("tonefield-visited", false)) $("welcome").hidden = false;
   store("tonefield-visited", true);
 
-  fetch("products.json", { cache: "no-cache" })
+  // A fresh query each visit: GitHub Pages lets browsers and its CDN keep
+  // files for ten minutes, and prices must not lag.
+  fetch(`products.json?v=${Date.now()}`)
     .then((response) => response.json())
     .then((config) => {
+      copy = config.copy;
       for (const section of [packs, course, room, extras]) section(config);
       document.body.classList.add("store-ready");
     })
