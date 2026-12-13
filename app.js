@@ -29,7 +29,8 @@ const BANDS = [
 const $ = (id) => document.getElementById(id);
 let context, gain, frame;
 const playing = new Map(); // play button -> voice
-let endsAt = 0; // context time at which the whole session ends
+let startedAt = 0; // context times at which the whole session starts and ends
+let endsAt = 0;
 
 const sessionSeconds = () => $("minutes").value * 60;
 const mmss = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -102,7 +103,6 @@ function update() {
   const names = [...playing.values()].map((v) => `${v.name} · ${v.hz} Hz`);
   $("now").textContent = names.join(" + ") || "Nothing playing";
   $("stop-all").hidden = playing.size < 2;
-  $("minutes").disabled = playing.size > 0;
   cancelAnimationFrame(frame);
   tick();
 }
@@ -137,20 +137,45 @@ async function start(preset, button) {
   source.buffer = buffer;
   source.loop = true;
   const now = context.currentTime;
-  if (!playing.size) endsAt = now + sessionSeconds();
-  const fade = Math.max(0, Math.min(Tones.FADE_SECONDS, (endsAt - now) / 2));
+  if (!playing.size) {
+    startedAt = now;
+    endsAt = now + sessionSeconds();
+  }
   const envelope = context.createGain();
-  envelope.gain.setValueAtTime(0, now);
-  envelope.gain.linearRampToValueAtTime(1, now + fade);
-  envelope.gain.setValueAtTime(1, endsAt - fade);
-  envelope.gain.linearRampToValueAtTime(0, endsAt);
+  envelope.gain.value = 0;
   source.connect(envelope).connect(gain);
   source.onended = () => stop(button);
   source.start();
-  source.stop(endsAt);
-  playing.set(button, { source, name: preset.name, hz: preset.hz, beat: preset.beat });
+  const voice = { source, envelope, name: preset.name, hz: preset.hz, beat: preset.beat };
+  schedule(voice);
+  playing.set(button, voice);
   mark(button, preset.name, true);
   update();
+}
+
+// Fade a voice in from wherever it is now and out at the end of the session.
+// Safe to call again when the session length changes.
+function schedule({ source, envelope }) {
+  const now = context.currentTime;
+  const fade = Math.min(Tones.FADE_SECONDS, (endsAt - now) / 2);
+  const level = envelope.gain.value;
+  envelope.gain.cancelScheduledValues(now);
+  envelope.gain.setValueAtTime(level, now);
+  envelope.gain.linearRampToValueAtTime(1, now + fade);
+  envelope.gain.setValueAtTime(1, endsAt - fade);
+  envelope.gain.linearRampToValueAtTime(0, endsAt);
+  source.stop(endsAt);
+}
+
+// A new length counts from the session start. If that much has already
+// passed, the session fades out now.
+function resize() {
+  if (playing.size) {
+    endsAt = Math.max(startedAt + sessionSeconds(), context.currentTime + Tones.FADE_SECONDS);
+    playing.forEach(schedule);
+  }
+  cancelAnimationFrame(frame);
+  tick();
 }
 
 function tick() {
@@ -186,10 +211,8 @@ $("rife-find").addEventListener("input", (e) => {
   RIFE_ALL.forEach((hz, i) => ($("rife-all").children[i].hidden = !String(hz).startsWith(wanted)));
 });
 $("volume").addEventListener("input", update);
-$("minutes").addEventListener("input", () => {
-  $("minutes-label").textContent = `${$("minutes").value} min`;
-  tick();
-});
+for (let m = 1; m <= 20; m++) $("minutes").add(new Option(`${m} min`, m, m === 5, m === 5));
+$("minutes").addEventListener("change", resize);
 $("stop-all").addEventListener("click", stopAll);
 $("custom").addEventListener("submit", (e) => {
   e.preventDefault();
